@@ -669,7 +669,7 @@
             <li><b>8 軸能力自評</b>：按工具列「能力自評」或快捷鍵 <code>Q</code>，依 1–5 分評估目前熟悉度，即刻產生雷達圖並在地圖上標示前三名推薦分區。</li>
             <li><b>點擊八大區 / 頁籤</b>：展開 22 職群、132 職務與 16 個未來 AI 方向（<code>1</code>–<code>8</code>，<code>0</code> / <code>Esc</code> 返回全島）。</li>
             <li><b>搜尋與興趣高亮</b>：按 <code>/</code> 搜尋職務或同義詞（「醫生 → 醫師」），或篩選 Holland <code>R/I/A/S/E/C</code>。</li>
-            <li><b>漫步與互動</b>：<code>WASD</code> / 方向鍵操控小旅人走過石橋與圓環；拖曳旋轉、滾輪縮放；<code>T</code> 切日夜、<code>Space</code> 折疊立體書、<code>M</code> 配樂。</li>
+            <li><b>漫步與互動</b>：<code>WASD</code> / 方向鍵操控小旅人走過石橋與圓環，<b>走到各區路牌即可開啟該領域</b>；拖曳旋轉、滾輪縮放；<code>T</code> 切日夜、<code>Space</code> 折疊立體書、<code>M</code> 配樂。</li>
           </ul>
         </div>
       </div>
@@ -1967,9 +1967,9 @@
   // ---- 10. Scene Assembly ----
   const pieces = [];
   const lamps = [];
-  const add = (spr, x, z, { scale = 1, y = 0, sway = 0, districtIdx = null, bob = 0, isTrain = false, isHero = false, isTurbine = false, isVehicle = false, orderOff = 0 } = {}) => {
+  const add = (spr, x, z, { scale = 1, y = 0, sway = 0, districtIdx = null, bob = 0, isTrain = false, isHero = false, isTurbine = false, isVehicle = false, isSign = false, orderOff = 0 } = {}) => {
     const p = {
-      spr, x, z, y, scale, sway, districtIdx, bob, isTrain, isHero, isTurbine, isVehicle, flip: 1,
+      spr, x, z, y, scale, sway, districtIdx, bob, isTrain, isHero, isTurbine, isVehicle, isSign, flip: 1,
       spring: new FlapSpring(0, clamp((spr.h * scale) / 11, 0.12, 0.95)),
       order: (z + 22) * 0.024 + orderOff,
       jit: ((Math.sin(x * 12.9 + z * 78.2) * 43758.5) % 1 + 1) % 1,
@@ -1989,21 +1989,21 @@
   add(SPR.boat, -25.4, -10.2, { scale: 0.98, bob: 0.16, districtIdx: 0 });
   add(SPR.cypress, -20.6, -12.8, { scale: 0.82, sway: 0.45 });
   add(SPR.cypress, -10.8, -13.2, { scale: 0.78, sway: 0.45 });
-  add(makeSign('自然與環境'), -16.0, -7.0, { scale: 0.92, districtIdx: 0 });
+  add(makeSign('自然與環境'), -16.0, -7.0, { scale: 0.92, districtIdx: 0, isSign: true });
   lamps.push([-17.6, -10.8, 6.2, 0.6], [-13.2, -10.6, 5.0, 0.48]);
 
   // 1) 工程與技術 (N)
   add(SPR.factory, -3.6, -13.8, { scale: 0.96, districtIdx: 1 });
   add(SPR.crane, 2.2, -14.2, { scale: 0.92, districtIdx: 1 });
   add(SPR.lab, 1.8, -11.2, { scale: 0.88, districtIdx: 1 });
-  add(makeSign('工程與技術'), -1.2, -9.0, { scale: 0.92, districtIdx: 1 });
+  add(makeSign('工程與技術'), -1.2, -9.0, { scale: 0.92, districtIdx: 1, isSign: true });
   lamps.push([-3.6, -12.6, 6.5, 0.66], [1.8, -10.4, 5.2, 0.56]);
 
   // 2) 資訊與未來科技 (NE)
   add(SPR.techTower, 13.0, -12.2, { scale: 0.90, districtIdx: 2 });
   add(SPR.aiLab, 17.6, -10.8, { scale: 0.92, districtIdx: 2 });
   add(SPR.turbineMast, 19.6, -13.6, { scale: 0.96, districtIdx: 2, isTurbine: true });
-  add(makeSign('資訊科技'), 15.2, -7.4, { scale: 0.92, districtIdx: 2 });
+  add(makeSign('資訊科技'), 15.2, -7.4, { scale: 0.92, districtIdx: 2, isSign: true });
   lamps.push([13.0, -11.2, 6.8, 0.72], [17.6, -9.8, 5.8, 0.65]);
 
   // 3) 藝術與傳播 (W)
@@ -2011,7 +2011,7 @@
   add(SPR.atelier, -14.2, 1.0, { scale: 0.94, districtIdx: 3 });
   add(SPR.broadcast, -21.8, 2.5, { scale: 0.90, districtIdx: 3 });
   add(SPR.sakura, -12.2, -1.8, { scale: 0.76, sway: 0.55 });
-  add(makeSign('藝術傳播'), -16.8, 4.4, { scale: 0.92, districtIdx: 3 });
+  add(makeSign('藝術傳播'), -16.8, 4.4, { scale: 0.92, districtIdx: 3, isSign: true });
   lamps.push([-19.0, 1.2, 6.8, 0.74], [-14.4, 1.8, 5.2, 0.56]);
 
   // 4) 教育與健康照護 (Center)
@@ -2020,7 +2020,7 @@
   add(SPR.careHouse, -6.8, 0.6, { scale: 0.86, districtIdx: 4 });
   add(SPR.banyan, -8.8, -2.4, { scale: 0.78, sway: 0.45 });
   add(SPR.sakura, 5.4, -2.2, { scale: 0.76, sway: 0.55 });
-  add(makeSign('教育照護'), -1.0, 2.4, { scale: 0.92, districtIdx: 4 });
+  add(makeSign('教育照護'), -1.0, 2.4, { scale: 0.92, districtIdx: 4, isSign: true });
   lamps.push([-3.4, 0.2, 6.5, 0.66], [2.2, 0.4, 6.5, 0.66]);
 
   // 5) 公共安全與運輸 (SE)
@@ -2028,21 +2028,21 @@
   const trainPiece = add(SPR.train, 9.4, 9.35, { y: 1.72, scale: 0.90, isTrain: true, districtIdx: 5, orderOff: 0.14 });
   add(SPR.fireStation, 4.1, 12.2, { scale: 0.94, districtIdx: 5 });
   add(SPR.controlTower, 14.4, 11.0, { scale: 0.92, districtIdx: 5 });
-  add(makeSign('安全運輸'), 9.4, 14.4, { scale: 0.92, districtIdx: 5 });
+  add(makeSign('安全運輸'), 9.4, 14.4, { scale: 0.92, districtIdx: 5, isSign: true });
   lamps.push([4.1, 13.0, 6.0, 0.65], [14.4, 11.8, 6.8, 0.72]);
 
   // 6) 餐旅與生活服務 (SW)
   add(SPR.bakery, -13.8, 10.6, { scale: 0.95, districtIdx: 6 });
   add(SPR.hotel, -8.6, 9.8, { scale: 0.92, districtIdx: 6 });
   add(SPR.shopStall, -11.8, 12.6, { scale: 0.92, districtIdx: 6 });
-  add(makeSign('餐旅服務'), -9.2, 14.4, { scale: 0.92, districtIdx: 6 });
+  add(makeSign('餐旅服務'), -9.2, 14.4, { scale: 0.92, districtIdx: 6, isSign: true });
   lamps.push([-13.8, 11.4, 6.2, 0.68], [-8.6, 10.8, 6.6, 0.72], [-11.8, 13.0, 5.2, 0.62]);
 
   // 7) 商業與管理 (E)
   add(SPR.courthouse, 13.6, 0.8, { scale: 0.94, districtIdx: 7 });
   add(SPR.officeTower, 18.6, 0.4, { scale: 0.94, districtIdx: 7 });
   add(SPR.cargoShip, 27.4, 2.0, { scale: 0.98, bob: 0.14, districtIdx: 7 });
-  add(makeSign('商業管理'), 16.0, 4.4, { scale: 0.92, districtIdx: 7 });
+  add(makeSign('商業管理'), 16.0, 4.4, { scale: 0.92, districtIdx: 7, isSign: true });
   lamps.push([13.6, 1.8, 6.2, 0.64], [18.6, 1.4, 7.2, 0.76]);
 
   // Street-level props (benches, Taiwan twin postbox, bus stop, bridgehead lamps, foliage)
@@ -2069,6 +2069,10 @@
 
   // Hero: Career Explorer Traveler near Central Roundabout
   const hero = add(SPR.traveler, -0.9, 6.4, { scale: 1.0, isHero: true, orderOff: 0.25 });
+  const signPieces = pieces.filter((p) => p.isSign);
+  let lastSignTrigger = null;
+  let nearSign = null;
+  const inSignZone = (hx, hz, s, rx, rz) => ((hx - s.x) / rx) ** 2 + ((hz - s.z) / rz) ** 2 <= 1;
 
   // Road-following waypoint graph (crosses river only via North & Central bridges)
   const HERO_NODES = [
@@ -2138,6 +2142,7 @@
 
   function moveHeroToDistrict(idx) {
     if (idx < 0 || idx >= DISTRICT_HERO_NODE.length) return;
+    lastSignTrigger = null;
     heroPath = findHeroRoute(hero.x, hero.z, DISTRICT_HERO_NODE[idx]);
     let totalDist = 0, px = hero.x, pz = hero.z;
     for (const [wx, wz] of heroPath) { totalDist += Math.hypot(wx - px, wz - pz); px = wx; pz = wz; }
@@ -2260,6 +2265,15 @@
       }
       hero.order = (hero.z + 22) * 0.024 + 0.25;
       hero.walking = true;
+      if (lastSignTrigger !== null) {
+        const prevSign = signPieces.find((p) => p.districtIdx === lastSignTrigger);
+        if (!prevSign || !inSignZone(hero.x, hero.z, prevSign, 3.4, 2.9)) lastSignTrigger = null;
+      }
+      const hitSign = signPieces.find((s) => inSignZone(hero.x, hero.z, s, 2.5, 2.1));
+      if (hitSign && lastSignTrigger !== hitSign.districtIdx) {
+        lastSignTrigger = hitSign.districtIdx;
+        if (activeDistrict !== hitSign.districtIdx) selectDistrict(hitSign.districtIdx, null, { moveHero: false });
+      }
     } else if (heroPath.length > 0) {
       let step = heroWalkSpeed * dt;
       while (step > 0 && heroPath.length > 0) {
@@ -2282,6 +2296,7 @@
     } else {
       hero.walking = false;
     }
+    nearSign = heroPath.length === 0 ? (signPieces.find((s) => inSignZone(hero.x, hero.z, s, 3.6, 3.0)) || null) : null;
 
     // Express train on SE viaduct
     const trainOff = Math.sin(t * 0.52) * 2.5;
@@ -2379,6 +2394,18 @@
         ctx.setLineDash([0.7 * S, 0.38 * S]);
         ctx.beginPath(); ctx.ellipse(cx, cy, d.rx * S, d.rz * S * SIN_P, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       }
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
+    if (nearSign && bookOpen) {
+      const pulse = 0.78 + Math.sin(t * 4.2) * 0.2;
+      const [sx, sy] = proj(nearSign.x, 0, nearSign.z);
+      ctx.save();
+      ctx.fillStyle = rgba(C.lanternGlow, 0.28 * pulse);
+      ctx.strokeStyle = rgba(C.vermilion, 0.72 * pulse);
+      ctx.lineWidth = Math.max(1.8, 0.14 * S);
+      ctx.setLineDash([0.38 * S, 0.26 * S]);
+      ctx.beginPath(); ctx.ellipse(sx, sy, 1.65 * S, 1.65 * S * SIN_P, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.setLineDash([]);
       ctx.restore();
     }
@@ -2843,7 +2870,7 @@
     syncUI();
   }
 
-  function focusCameraForDistrict(idx) {
+  function focusCameraForDistrict(idx, moveHero = true) {
     const d = DISTRICTS[idx]; if (!d) return;
     userZoom = 0; userYaw = 0;
     if (CW <= 720) {
@@ -2854,11 +2881,11 @@
     } else {
       Object.assign(camGoal, d.cam);
     }
-    moveHeroToDistrict(idx);
+    if (moveHero) moveHeroToDistrict(idx);
     if (!bookOpen) setBookOpen(true);
   }
 
-  function selectDistrict(idx, fieldIdx = null) {
+  function selectDistrict(idx, fieldIdx = null, { moveHero = true } = {}) {
     if (idx < 0 || idx >= DISTRICTS.length) return;
     const isNew = activeDistrict !== idx;
     activeDistrict = idx;
@@ -2866,7 +2893,7 @@
     const bf = bigFields[idx];
     activeFieldIdx = fieldIdx !== null ? fieldIdx : bf.ids[0];
     activeJobId = null; activeFutureId = null;
-    focusCameraForDistrict(idx);
+    focusCameraForDistrict(idx, moveHero);
     if (isNew) { audio.flap(0.35, true); audio.chime(DISTRICTS[idx].chime); }
     renderDistrictView();
     elStory.classList.add('is-open'); elStory.setAttribute('aria-hidden', 'false'); elStory.scrollTop = 0;
@@ -3349,6 +3376,7 @@
     getAbilityState: () => ({ scores: [...abilityScores], done: abilityDone, view: abilityView, spotlight: abilitySpotlight }),
     getState: () => ({ activeDistrict, activeFieldIdx, activeJobId, activeFutureId, moodKey, riasecFilter, visitedJobs: visitedJobs.size, wishlist: [...wishlist] }),
     getHeroPos: () => ({ x: hero.x, z: hero.z, walking: !!hero.walking, remaining: heroPath.length }),
+    setHeroPos: (x, z) => { heroPath.length = 0; lastSignTrigger = null; hero.x = x; hero.z = z; hero.order = (z + 22) * 0.024 + 0.25; render(); },
     getDataCounts: () => ({ districts: bigFields.length, fields: categories.length, jobs: ALL_JOBS.length, futureRoles: futureRoles.length }),
     stepSim: (sec, fps = 60) => { const n = Math.max(1, Math.round(sec * fps)); for (let i = 0; i < n; i++) update(sec / n); render(); },
   };
