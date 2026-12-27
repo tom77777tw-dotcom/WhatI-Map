@@ -84,11 +84,17 @@
   }
   .seal-stamp {
     width: 34px; height: 34px; flex-shrink: 0; display: grid; place-items: center;
-    background: var(--pc-accent); color: var(--pc-core);
+    background: var(--pc-accent); color: var(--pc-core); text-decoration: none; cursor: pointer;
     font-size: 18px; font-weight: 700; border-radius: 4px 3px 5px 3px;
     box-shadow: inset 1px 1px 0 rgba(250, 244, 230, 0.45), 0 0 0 1px rgba(56, 37, 24, 0.65);
     transform: rotate(-3deg);
+    transition: transform 140ms var(--pc-up), background 140ms ease;
   }
+  .seal-stamp:hover {
+    background: var(--pc-accent-dark);
+    transform: rotate(-1deg) translateY(-1px) scale(1.04);
+  }
+  .seal-stamp:focus-visible { outline: 2px solid var(--pc-accent-dark); outline-offset: 2px; }
   .site-title {
     margin: 0; font-size: 16px; line-height: 1.2; font-weight: 700;
     letter-spacing: 0.06em; color: var(--pc-ink);
@@ -527,7 +533,7 @@
   <div class="paper-ui" id="paper-ui" aria-live="polite">
     <header class="top-bar">
       <div class="title-seal panel-card">
-        <span class="seal-stamp" aria-hidden="true">志</span>
+        <a class="seal-stamp" href="https://tom77777tw-dotcom.github.io/WhatI/" target="_blank" rel="noopener noreferrer" title="前往 WhatI 我的志願主站" aria-label="前往 WhatI 我的志願主站">志</a>
         <div class="title-text">
           <h1 class="site-title">我的志願-工作地圖</h1>
           <div class="site-meta">
