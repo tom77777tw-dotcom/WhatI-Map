@@ -52,6 +52,7 @@
   }
 
   *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
 
   html, body {
     margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
@@ -556,28 +557,50 @@
   .chap-btn.is-ability-hit:not(.is-active) { box-shadow: var(--pc-cut), 0 0 0 2px var(--pc-teal), var(--pc-contact); }
 
   .hint-line {
-    font-size: 13px; letter-spacing: 0.04em;
-    color: #faf4e6;
-    background: rgba(28, 46, 52, 0.84);
-    text-shadow: 0 1px 2px rgba(20, 12, 6, 0.55);
-    text-align: center; transition: opacity 0.9s ease;
-    padding: 4px 14px; border-radius: 999px;
+    font-size: 14px; font-weight: 600; line-height: 1.4; letter-spacing: 0.03em;
+    color: #fffaf0;
+    background: rgba(34, 22, 13, 0.92);
+    border: 1px solid rgba(250, 244, 230, 0.36);
+    box-shadow: 0 3px 10px rgba(20, 12, 6, 0.32);
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.45);
+    text-align: center; transition: opacity 0.25s ease;
+    padding: 6px 16px; border-radius: 999px;
   }
   .hint-line.is-hidden { opacity: 0; pointer-events: none; }
 
   /* ---- Scene Loader, Confirm Dialog & Toast ---- */
   .scene-loader {
-    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-    z-index: 40; display: inline-flex; align-items: center; gap: 10px;
-    padding: 12px 18px; font-size: 14px; font-weight: 700; color: var(--pc-ink);
-    transition: opacity 0.4s ease, transform 0.4s ease;
+    position: absolute; inset: 0; z-index: 45;
+    display: grid; place-items: center; padding: 20px;
+    background: rgba(94, 144, 156, 0.56);
+    backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+    transition: opacity 0.34s ease;
   }
-  .scene-loader.is-done { opacity: 0; transform: translate(-50%, -44%); pointer-events: none; }
+  .scene-loader.is-done { opacity: 0; pointer-events: none; }
+  .loader-card {
+    display: flex; flex-direction: column; align-items: center; gap: 9px;
+    width: min(300px, calc(100vw - 40px)); padding: 18px 22px; text-align: center;
+  }
+  .loader-head {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 15.5px; font-weight: 700; color: var(--pc-ink); letter-spacing: 0.04em;
+  }
+  .loader-sub { font-size: 13px; color: var(--pc-ink-soft); }
+  .loader-track {
+    width: 100%; height: 8px; border-radius: 999px; overflow: hidden;
+    background: var(--pc-page-alt);
+    box-shadow: inset 0 1px 2px rgba(46, 29, 18, 0.26), 0 0 0 1px rgba(46, 29, 18, 0.22);
+  }
+  .loader-fill {
+    width: 18%; height: 100%; border-radius: 999px;
+    background: linear-gradient(90deg, var(--pc-accent), var(--pc-gold));
+    transition: width 0.14s ease-out;
+  }
   .loader-fold {
-    width: 18px; height: 18px; border-radius: 3px;
+    width: 20px; height: 20px; border-radius: 4px; flex-shrink: 0;
     background: var(--pc-accent);
     box-shadow: 0 0 0 1px rgba(46, 29, 18, 0.65);
-    animation: foldPulse 0.9s ease-in-out infinite alternate;
+    animation: foldPulse 0.75s ease-in-out infinite alternate;
   }
   @keyframes foldPulse {
     from { transform: perspective(60px) rotateX(62deg); opacity: 0.65; }
@@ -612,11 +635,19 @@
     .site-sub, .dot-sep { display: none; }
 
     .toolbar {
-      width: 100%; flex-wrap: nowrap; overflow-x: auto;
-      justify-content: flex-start; gap: 5px; padding-bottom: 2px; scrollbar-width: none;
+      display: grid;
+      grid-template-columns: 1.26fr 0.86fr 0.98fr 0.90fr;
+      width: 100%;
+      gap: 5px;
+      overflow: visible;
+      padding-bottom: 0;
     }
-    .toolbar::-webkit-scrollbar { display: none; }
-    .toolbar .tool-btn { flex-shrink: 0; min-height: 40px; padding: 8px 11px; font-size: 13.5px; }
+    .toolbar .tool-btn {
+      min-width: 0; width: 100%;
+      min-height: 40px; padding: 8px 4px;
+      font-size: 13px; gap: 4px; letter-spacing: 0.01em;
+    }
+    .toolbar .active-riasec-badge { padding: 2px 4px; font-size: 11px; }
     .mood-group { flex-shrink: 0; padding: 2px; gap: 2px; }
     .mood-btn { padding: 6px 7px; font-size: 12.5px; }
 
@@ -667,9 +698,15 @@
 <body>
 <div class="pc-stage" id="pc-stage">
   <canvas id="scene-canvas" aria-label="我的志願-工作地圖立體互動場景"></canvas>
-  <div id="scene-loader" class="scene-loader panel-card" role="status" aria-live="polite">
-    <span class="loader-fold" aria-hidden="true"></span>
-    <span>正在展開立體工作地圖…</span>
+  <div id="scene-loader" class="scene-loader" role="status" aria-live="polite">
+    <div class="loader-card panel-card">
+      <div class="loader-head">
+        <span class="loader-fold" aria-hidden="true"></span>
+        <span>正在展開立體工作地圖…</span>
+      </div>
+      <div class="loader-sub">繪製 8 大分區與 132 項職務立牌</div>
+      <div class="loader-track" aria-hidden="true"><div id="loader-fill" class="loader-fill"></div></div>
+    </div>
   </div>
 
   <div class="paper-ui" id="paper-ui" aria-live="polite">
@@ -2492,7 +2529,13 @@
     audio.flap(0.75, open);
     syncUI();
   }
-  setTimeout(() => { for (const p of pieces) p.spring.set(1, 0.06 + (1.1 - p.order) * 0.42 + p.jit * 0.04); }, 80);
+  const REDUCED_MOTION = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (REDUCED_MOTION) {
+    for (const p of pieces) { p.spring.p = 1; p.spring.target = 1; p.spring.v = 0; p.spring.delay = 0; p.spring.latched = true; }
+  } else {
+    const maxO0 = Math.max(...pieces.map((p) => p.order));
+    setTimeout(() => { for (const p of pieces) p.spring.set(1, 0.01 + Math.max(0, maxO0 - p.order) * 0.22 + p.jit * 0.02); }, 16);
+  }
 
   function update(dt) {
     t += dt;
@@ -2671,20 +2714,25 @@
       ctx.restore();
     }
 
-    let openSum = 0;
+    let openSum = 0, minOpen = 1;
     const items = pieces.map((p) => {
       const sway = p.sway ? Math.sin(t * 1.35 + p.x * 0.35 + p.z * 0.25) * 0.025 * p.sway : 0;
       const open01 = clamp(p.spring.p, 0, 1.15);
-      openSum += Math.min(1, open01);
-      const phi = (1 - p.spring.p) * Math.PI / 2 + sway * Math.min(1, open01);
+      const clamped01 = Math.min(1, open01);
+      openSum += clamped01;
+      if (clamped01 < minOpen) minOpen = clamped01;
+      const phi = (1 - p.spring.p) * Math.PI / 2 + sway * clamped01;
       const projH = (Math.cos(phi) * COS_P - Math.sin(phi) * SIN_P) / COS_P;
-      const bobY = p.bob ? Math.sin(t * 1.55 + p.jit * 6.28) * p.bob * Math.min(1, open01) : 0;
-      const walkBob = (p.isHero && p.walking) ? Math.abs(Math.sin(t * 12)) * 0.22 * Math.min(1, open01) : (p.isVehicle ? Math.abs(Math.sin(t * 9 + p.jit * 5)) * 0.06 * Math.min(1, open01) : 0);
-      const [bx, by, rz] = proj(p.x, p.y * Math.min(1, open01) + bobY + walkBob, p.z);
+      const bobY = p.bob ? Math.sin(t * 1.55 + p.jit * 6.28) * p.bob * clamped01 : 0;
+      const walkBob = (p.isHero && p.walking) ? Math.abs(Math.sin(t * 12)) * 0.22 * clamped01 : (p.isVehicle ? Math.abs(Math.sin(t * 9 + p.jit * 5)) * 0.06 * clamped01 : 0);
+      const [bx, by, rz] = proj(p.x, p.y * clamped01 + bobY + walkBob, p.z);
       return { p, phi, projH, bx, by, rz, open01 };
     }).sort((a, b) => a.rz - b.rz);
     const avgOpen = openSum / Math.max(1, items.length);
-    if (!loaderHidden && avgOpen >= 0.72) hideSceneLoader();
+    if (!loaderHidden) {
+      if (elLoaderFill) elLoaderFill.style.width = `${Math.round(18 + avgOpen * 82)}%`;
+      if (avgOpen >= 0.96 && minOpen >= 0.85 && performance.now() - loaderStart >= 420) hideSceneLoader();
+    }
 
     // 1) Cast shadows & contact pools
     const lx = mood.light[0], ly = mood.light[1], lz = mood.light[2];
@@ -2960,22 +3008,30 @@
   const elStripNext = document.getElementById('strip-next');
   const elHint = document.getElementById('hint-line');
   const elLoader = document.getElementById('scene-loader');
+  const elLoaderFill = document.getElementById('loader-fill');
   const elSettingsDataMeta = document.getElementById('settings-data-meta');
   const elClearAll = document.getElementById('btn-clear-all');
   const elConfirmDialog = document.getElementById('confirm-dialog');
   const elToast = document.getElementById('map-toast');
   const moodBtns = [...document.querySelectorAll('.mood-btn')];
 
+  const loaderStart = performance.now();
   let loaderHidden = false;
   function hideSceneLoader() {
     if (loaderHidden) return;
     loaderHidden = true;
+    if (elLoaderFill) elLoaderFill.style.width = '100%';
     if (!elLoader) return;
     elLoader.classList.add('is-done');
-    setTimeout(() => { elLoader.hidden = true; }, 420);
+    setTimeout(() => { elLoader.hidden = true; }, 360);
   }
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) hideSceneLoader();
-  setTimeout(hideSceneLoader, 950);
+  if (REDUCED_MOTION) hideSceneLoader();
+  setTimeout(() => {
+    if (!loaderHidden) {
+      for (const p of pieces) { if (p.spring.target >= 1 && p.spring.p < 0.95) { p.spring.p = 1; p.spring.v = 0; p.spring.delay = 0; p.spring.latched = true; } }
+      hideSceneLoader();
+    }
+  }, 1500);
 
   let toastTimer = null;
   function showToast(msg) {
@@ -3067,6 +3123,15 @@
     elRiasecPills.appendChild(b); riasecBtns.set(rItem.code, b);
   }
 
+  const POPOVER_ROUTES = {
+    search:   { hash: '#/search',   title: '搜尋職務｜我的志願-工作地圖' },
+    ability:  { hash: '#/ability',  title: '8 軸能力自評｜我的志願-工作地圖' },
+    wish:     { hash: '#/wishlist', title: '我的志願表｜我的志願-工作地圖' },
+    settings: { hash: '#/settings', title: '場景與本機設定｜我的志願-工作地圖' },
+  };
+  let activePopover = null;
+  let pushedPopoverHistory = false;
+
   function hideStoryVisual() {
     elStory.classList.remove('is-open');
     elStory.setAttribute('aria-hidden', 'true');
@@ -3076,13 +3141,63 @@
     elStory.setAttribute('aria-hidden', 'false');
   }
 
-  function closePopovers(except = null, { restoreStory = true } = {}) {
+  function closePopovers(except = null, { restoreStory = true, syncUrl = true } = {}) {
+    const prev = activePopover;
     if (except !== 'ability')  { elAbilitySheet.hidden = true;  elAbilityBtn.setAttribute('aria-expanded', 'false'); }
     if (except !== 'search')   { elSearchSheet.hidden = true;   elSearchBtn.setAttribute('aria-expanded', 'false'); }
     if (except !== 'wish')     { elWishSheet.hidden = true;     elWishBtn.setAttribute('aria-expanded', 'false'); }
     if (except !== 'settings') { elSettingsSheet.hidden = true; elSettingsBtn.setAttribute('aria-expanded', 'false'); elSettingsBtn.classList.remove('is-toggled'); }
-    if (except !== null) hideStoryVisual();
-    else if (restoreStory && activeDistrict !== null) showStoryVisual();
+    activePopover = except;
+    if (except !== null) {
+      hideStoryVisual();
+      return prev;
+    }
+    if (restoreStory && activeDistrict !== null) showStoryVisual();
+    if (prev !== null && syncUrl && !isApplyingRoute) {
+      if (pushedPopoverHistory) {
+        pushedPopoverHistory = false;
+        updateDocTitle();
+        try { history.back(); } catch {}
+      } else {
+        syncRoute({ replace: true });
+      }
+    }
+    return prev;
+  }
+
+  function openPopover(name, { view = null, silent = false } = {}) {
+    if (!POPOVER_ROUTES[name]) return;
+    const wasOpen = activePopover !== null;
+    if (name === 'ability') {
+      if (view) abilityView = view;
+      else abilityView = (abilityDone && isAbilityComplete()) ? 'results' : 'form';
+    }
+    closePopovers(name, { restoreStory: false, syncUrl: false });
+    if (name === 'ability') {
+      elAbilitySheet.hidden = false; elAbilityBtn.setAttribute('aria-expanded', 'true');
+      renderAbilityBody();
+    } else if (name === 'search') {
+      elSearchSheet.hidden = false; elSearchBtn.setAttribute('aria-expanded', 'true');
+      renderSearchResults();
+      if (!silent) elSearchInput.focus();
+    } else if (name === 'wish') {
+      elWishSheet.hidden = false; elWishBtn.setAttribute('aria-expanded', 'true');
+      renderWishlist();
+    } else if (name === 'settings') {
+      elSettingsSheet.hidden = false; elSettingsBtn.setAttribute('aria-expanded', 'true');
+      elSettingsBtn.classList.add('is-toggled');
+    }
+    if (!isApplyingRoute) {
+      if (!wasOpen) {
+        pushedPopoverHistory = true;
+        syncRoute({ replace: false });
+      } else {
+        syncRoute({ replace: true });
+      }
+    } else {
+      syncRoute({ replace: true });
+    }
+    if (!silent) audio.flap(0.24, true);
   }
 
   let lastScrolledChap = null;
@@ -3276,7 +3391,7 @@
   const CANONICAL_BASE = 'https://tom77777tw-dotcom.github.io/WhatI-Map/';
   let isApplyingRoute = false;
 
-  function buildCurrentHash() {
+  function buildBaseHash() {
     if (activeJobId !== null) return `#/job/${activeJobId}`;
     if (activeFutureId !== null) return `#/future/${activeFutureId}`;
     if (activeDistrict !== null) {
@@ -3288,8 +3403,15 @@
     return '#/';
   }
 
-  function syncRoute({ replace = false } = {}) {
-    if (activeJobId !== null && ALL_JOBS[activeJobId]) {
+  function buildCurrentHash() {
+    if (activePopover && POPOVER_ROUTES[activePopover]) return POPOVER_ROUTES[activePopover].hash;
+    return buildBaseHash();
+  }
+
+  function updateDocTitle() {
+    if (activePopover && POPOVER_ROUTES[activePopover]) {
+      document.title = POPOVER_ROUTES[activePopover].title;
+    } else if (activeJobId !== null && ALL_JOBS[activeJobId]) {
       const j = ALL_JOBS[activeJobId];
       document.title = `${j.name}（${j.field}）｜我的志願-工作地圖`;
     } else if (activeFutureId !== null && futureRoles[activeFutureId]) {
@@ -3299,6 +3421,10 @@
     } else {
       document.title = '我的志願-工作地圖';
     }
+  }
+
+  function syncRoute({ replace = false } = {}) {
+    updateDocTitle();
     if (isApplyingRoute) return;
     const nextHash = buildCurrentHash();
     const curHash = location.hash || '';
@@ -3317,23 +3443,56 @@
     isApplyingRoute = true;
     try {
       if (!raw) {
-        goOverview();
+        pushedPopoverHistory = false;
+        if (activeDistrict === null && activeJobId === null && activeFutureId === null) {
+          closePopovers(null, { restoreStory: false, syncUrl: false });
+          syncRoute();
+        } else {
+          goOverview();
+        }
         return;
       }
       const parts = raw.split('/').filter(Boolean);
+      if (parts[0] === 'search') { openPopover('search', { silent: true }); return; }
+      if (parts[0] === 'ability') { openPopover('ability', { silent: true }); return; }
+      if (parts[0] === 'wishlist') { openPopover('wish', { silent: true }); return; }
+      if (parts[0] === 'settings') { openPopover('settings', { silent: true }); return; }
+      pushedPopoverHistory = false;
       if (parts[0] === 'job' && /^\d+$/.test(parts[1] || '')) {
         const jid = Number(parts[1]);
-        if (ALL_JOBS[jid]) { selectJob(jid); return; }
+        if (ALL_JOBS[jid]) {
+          if (activeJobId === jid && activeFutureId === null) {
+            closePopovers(null, { restoreStory: true, syncUrl: false });
+            syncRoute();
+          } else {
+            selectJob(jid);
+          }
+          return;
+        }
       } else if (parts[0] === 'future' && /^\d+$/.test(parts[1] || '')) {
         const fid = Number(parts[1]);
-        if (futureRoles[fid]) { selectFutureRole(fid); return; }
+        if (futureRoles[fid]) {
+          if (activeFutureId === fid) {
+            closePopovers(null, { restoreStory: true, syncUrl: false });
+            syncRoute();
+          } else {
+            selectFutureRole(fid);
+          }
+          return;
+        }
       } else if (parts[0] === 'district' && /^\d+$/.test(parts[1] || '')) {
         const did = Number(parts[1]);
         if (did >= 0 && did < DISTRICTS.length) {
           let fIdx = null;
           if (parts[2] === 'ai') fIdx = 'ai';
           else if (/^\d+$/.test(parts[2] || '') && bigFields[did].ids.includes(Number(parts[2]))) fIdx = Number(parts[2]);
-          selectDistrict(did, fIdx);
+          const targetField = fIdx !== null ? fIdx : bigFields[did].ids[0];
+          if (activeDistrict === did && activeFieldIdx === targetField && activeJobId === null && activeFutureId === null) {
+            closePopovers(null, { restoreStory: true, syncUrl: false });
+            syncRoute();
+          } else {
+            selectDistrict(did, fIdx);
+          }
           return;
         }
       }
@@ -3345,7 +3504,7 @@
   }
 
   function copyCurrentLink() {
-    const url = (location.protocol === 'file:' ? CANONICAL_BASE : location.href.split('#')[0]) + buildCurrentHash();
+    const url = (location.protocol === 'file:' ? CANONICAL_BASE : location.href.split('#')[0]) + buildBaseHash();
     const ok = () => showToast('已複製分享連結');
     if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
       navigator.clipboard.writeText(url).then(ok).catch(() => {
@@ -3368,7 +3527,9 @@
 
   function selectDistrict(idx, fieldIdx = null, { moveHero = true } = {}) {
     if (idx < 0 || idx >= DISTRICTS.length) return;
-    closePopovers(null, { restoreStory: false });
+    const replaceFromPopover = pushedPopoverHistory && activePopover !== null;
+    closePopovers(null, { restoreStory: false, syncUrl: false });
+    pushedPopoverHistory = false;
     const isNew = activeDistrict !== idx;
     activeDistrict = idx;
     visitedDistricts.add(idx);
@@ -3380,13 +3541,15 @@
     renderDistrictView();
     showStoryVisual();
     elStory.scrollTop = 0;
-    syncRoute();
+    syncRoute({ replace: replaceFromPopover });
     syncUI();
   }
 
   function selectJob(jobId) {
     const job = ALL_JOBS.find((j) => j.id === jobId); if (!job) return;
-    closePopovers(null, { restoreStory: false });
+    const replaceFromPopover = pushedPopoverHistory && activePopover !== null;
+    closePopovers(null, { restoreStory: false, syncUrl: false });
+    pushedPopoverHistory = false;
     activeDistrict = job.districtIdx; activeFieldIdx = job.fieldIdx;
     activeJobId = job.id; activeFutureId = null;
     visitedDistricts.add(job.districtIdx); visitedJobs.add(job.id);
@@ -3396,13 +3559,15 @@
     renderJobDossier(job);
     showStoryVisual();
     elStory.scrollTop = 0;
-    syncRoute();
+    syncRoute({ replace: replaceFromPopover });
     syncUI();
   }
 
   function selectFutureRole(fid) {
     const f = futureRoles[fid]; if (!f) return;
-    closePopovers(null, { restoreStory: false });
+    const replaceFromPopover = pushedPopoverHistory && activePopover !== null;
+    closePopovers(null, { restoreStory: false, syncUrl: false });
+    pushedPopoverHistory = false;
     activeDistrict = f[0]; activeFieldIdx = 'ai';
     activeJobId = null; activeFutureId = fid;
     visitedDistricts.add(f[0]);
@@ -3411,18 +3576,20 @@
     renderFutureDossier(fid);
     showStoryVisual();
     elStory.scrollTop = 0;
-    syncRoute();
+    syncRoute({ replace: replaceFromPopover });
     syncUI();
   }
 
   function goOverview() {
-    closePopovers(null, { restoreStory: false });
+    const replaceFromPopover = pushedPopoverHistory && activePopover !== null;
+    closePopovers(null, { restoreStory: false, syncUrl: false });
+    pushedPopoverHistory = false;
     if (activeDistrict !== null) audio.flap(0.3, false);
     activeDistrict = null; activeFieldIdx = null; activeJobId = null; activeFutureId = null;
     userZoom = 0; userYaw = 0;
     Object.assign(camGoal, OVERVIEW);
     hideStoryVisual();
-    syncRoute();
+    syncRoute({ replace: replaceFromPopover });
     syncUI();
   }
 
@@ -3698,7 +3865,6 @@
     }
     const jump = e.target.closest('[data-jump-dist]');
     if (jump) {
-      closePopovers();
       selectDistrict(Number(jump.dataset.jumpDist), Number(jump.dataset.jumpField));
       return;
     }
@@ -3732,9 +3898,9 @@
 
   elSearchResults.addEventListener('click', (e) => {
     const jb = e.target.closest('[data-pick-job]');
-    if (jb) { closePopovers(); selectJob(Number(jb.dataset.pickJob)); return; }
+    if (jb) { selectJob(Number(jb.dataset.pickJob)); return; }
     const fb = e.target.closest('[data-pick-future]');
-    if (fb) { closePopovers(); selectFutureRole(Number(fb.dataset.pickFuture)); }
+    if (fb) { selectFutureRole(Number(fb.dataset.pickFuture)); }
   });
   elWishBody.addEventListener('click', (e) => {
     if (e.target.closest('[data-act="clear-wish"]')) {
@@ -3756,50 +3922,33 @@
     const rm = e.target.closest('[data-unwish]');
     if (rm) { toggleWishlist(Number(rm.dataset.unwish)); return; }
     const jb = e.target.closest('[data-pick-job]');
-    if (jb) { closePopovers(); selectJob(Number(jb.dataset.pickJob)); }
+    if (jb) { selectJob(Number(jb.dataset.pickJob)); }
   });
 
-  const openAbility = (view = null) => {
-    if (view) abilityView = view;
-    else abilityView = (abilityDone && isAbilityComplete()) ? 'results' : 'form';
-    closePopovers('ability');
-    elAbilitySheet.hidden = false; elAbilityBtn.setAttribute('aria-expanded', 'true');
-    renderAbilityBody();
-  };
+  const openAbility = (view = null) => openPopover('ability', { view });
   elAbilityBtn.addEventListener('click', () => {
-    const show = elAbilitySheet.hidden;
-    if (show) openAbility(); else closePopovers();
-    audio.flap(0.24, show);
+    if (activePopover !== 'ability') openAbility();
+    else { closePopovers(); audio.flap(0.24, false); }
   });
   elAbilityClose.addEventListener('click', () => closePopovers());
 
   elSearchBtn.addEventListener('click', () => {
-    const show = elSearchSheet.hidden;
-    closePopovers(show ? 'search' : null);
-    elSearchSheet.hidden = !show; elSearchBtn.setAttribute('aria-expanded', String(show));
-    if (show) { renderSearchResults(); elSearchInput.focus(); }
-    audio.flap(0.24, show);
+    if (activePopover !== 'search') openPopover('search');
+    else { closePopovers(); audio.flap(0.24, false); }
   });
   elSearchClose.addEventListener('click', () => closePopovers());
   elSearchInput.addEventListener('input', () => { searchQuery = elSearchInput.value; renderSearchResults(); });
   elSearchClear.addEventListener('click', () => { searchQuery = ''; elSearchInput.value = ''; setRiasecFilter(''); renderSearchResults(); });
 
   elWishBtn.addEventListener('click', () => {
-    const show = elWishSheet.hidden;
-    closePopovers(show ? 'wish' : null);
-    elWishSheet.hidden = !show; elWishBtn.setAttribute('aria-expanded', String(show));
-    if (show) renderWishlist();
-    audio.flap(0.24, show);
+    if (activePopover !== 'wish') openPopover('wish');
+    else { closePopovers(); audio.flap(0.24, false); }
   });
   elWishClose.addEventListener('click', () => closePopovers());
 
   elSettingsBtn.addEventListener('click', () => {
-    const show = elSettingsSheet.hidden;
-    closePopovers(show ? 'settings' : null);
-    elSettingsSheet.hidden = !show;
-    elSettingsBtn.setAttribute('aria-expanded', String(show));
-    elSettingsBtn.classList.toggle('is-toggled', show);
-    audio.flap(0.24, show);
+    if (activePopover !== 'settings') openPopover('settings');
+    else { closePopovers(); audio.flap(0.24, false); }
   });
   elSettingsClose.addEventListener('click', () => closePopovers());
 
@@ -3858,7 +4007,7 @@
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const inInput = document.activeElement?.tagName === 'INPUT';
     if (e.key === 'Escape') {
-      if (!elAbilitySheet.hidden || !elSearchSheet.hidden || !elWishSheet.hidden || !elSettingsSheet.hidden) closePopovers();
+      if (activePopover !== null) closePopovers();
       else goOverview();
       return;
     }
@@ -3867,13 +4016,10 @@
       keys.add(e.code);
       if (e.code.startsWith('Arrow')) e.preventDefault();
     } else if (e.key === 'q' || e.key === 'Q') {
-      const show = elAbilitySheet.hidden;
-      if (show) openAbility(); else closePopovers();
+      if (activePopover !== 'ability') openAbility(); else closePopovers();
     } else if (e.key === '/') {
       e.preventDefault();
-      closePopovers('search');
-      elSearchSheet.hidden = false; elSearchBtn.setAttribute('aria-expanded', 'true');
-      renderSearchResults(); elSearchInput.focus();
+      openPopover('search');
     } else if (e.code === 'Space') { e.preventDefault(); setBookOpen(!bookOpen); }
     else if (e.key === '0') goOverview();
     else if (e.key >= '1' && e.key <= '8') selectDistrict(Number(e.key) - 1);
@@ -3893,9 +4039,10 @@
     searchJobs, toggleWishlist, getWishlist: () => [...wishlist], clearAllData,
     getRouteHash: () => location.hash, applyHashRoute,
     toggleFold: () => setBookOpen(!bookOpen), isOpen: () => bookOpen,
-    openSearch: () => { closePopovers('search'); elSearchSheet.hidden = false; renderSearchResults(); },
-    openSettings: () => { closePopovers('settings'); elSettingsSheet.hidden = false; elSettingsBtn.setAttribute('aria-expanded', 'true'); elSettingsBtn.classList.add('is-toggled'); },
+    openSearch: () => openPopover('search'),
+    openSettings: () => openPopover('settings'),
     openAbility: (v = null) => openAbility(v),
+    openWish: () => openPopover('wish'),
     setAbilityScores: (arr) => { if (Array.isArray(arr) && arr.length === 8) { abilityScores = arr.map((v) => clamp(Math.round(+v || 0), 0, 5)); saveAbility(); syncUI(); } },
     submitAbility, resetAbility,
     toggleAbilitySpotlight: () => { abilitySpotlight = !abilitySpotlight; syncUI(); },
