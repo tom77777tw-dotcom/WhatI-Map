@@ -1,6 +1,6 @@
-# 百工百業探索地圖 · WhatI Pop-Up Career Atlas
+# 我的志願-工作地圖
 
-以手工紙雕立體書（Papercraft）風格重新詮釋 [WhatI](https://tom77777tw-dotcom.github.io/WhatI/) 的獨立互動職業探索地圖。
+以手工紙雕立體書（Papercraft）風格打造的「我的志願-工作地圖」，收錄 [WhatI](https://tom77777tw-dotcom.github.io/WhatI/) 百工百業職業探索資料。
 
 - **線上體驗**：https://tom77777tw-dotcom.github.io/WhatI-Map/
 - **原版資料來源**：[tom77777tw-dotcom/WhatI](https://github.com/tom77777tw-dotcom/WhatI)
