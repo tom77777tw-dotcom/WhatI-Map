@@ -1477,6 +1477,85 @@
     return { img: out, back, shadow: sh, glow, w, h, cw, ch, ox, oy };
   }
 
+  function makeImageSprite(img, w, h, { ppu = 96, backTint = '#cbb792', glowFn = null } = {}) {
+    const pad = 14;
+    const cw = Math.ceil(w * ppu) + pad * 2, ch = Math.ceil(h * ppu) + pad * 2;
+    const ox = cw / 2, oy = ch - pad;
+    const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+    const g = cv.getContext('2d');
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    g.drawImage(img, pad, pad, w * ppu, h * ppu);
+
+    // Snapshot silhouette BEFORE compositing
+    const mask = document.createElement('canvas'); mask.width = cw; mask.height = ch;
+    mask.getContext('2d').drawImage(cv, 0, 0);
+
+    // Gentle cardstock finish keeping illustration colors vibrant & background 100% transparent
+    g.save();
+    g.globalCompositeOperation = 'source-atop';
+    const bgr = g.createLinearGradient(0, oy - h * ppu * 0.14, 0, oy);
+    bgr.addColorStop(0, 'rgba(60,34,14,0)'); bgr.addColorStop(1, 'rgba(54,30,12,0.14)');
+    g.fillStyle = bgr; g.fillRect(0, 0, cw, ch);
+    g.globalCompositeOperation = 'multiply';
+    g.globalAlpha = 0.28;
+    g.fillStyle = g.createPattern(PAPER_TILE, 'repeat'); g.fillRect(0, 0, cw, ch);
+    g.globalAlpha = 1;
+    g.globalCompositeOperation = 'destination-in';
+    g.drawImage(mask, 0, 0);
+    g.restore();
+
+    // Die-cut dark edge + warm cream cardstock sticker rim
+    const sil = document.createElement('canvas'); sil.width = cw; sil.height = ch;
+    const sg = sil.getContext('2d');
+    sg.drawImage(mask, 0, 0); sg.globalCompositeOperation = 'source-in'; sg.fillStyle = '#4a2d18'; sg.fillRect(0, 0, cw, ch);
+    const rimSil = document.createElement('canvas'); rimSil.width = cw; rimSil.height = ch;
+    const rg = rimSil.getContext('2d');
+    rg.drawImage(mask, 0, 0); rg.globalCompositeOperation = 'source-in'; rg.fillStyle = '#f8f0dc'; rg.fillRect(0, 0, cw, ch);
+
+    const out = document.createElement('canvas'); out.width = cw; out.height = ch;
+    const og = out.getContext('2d');
+    const dirs = 12;
+    for (let i = 0; i < dirs; i++) {
+      const a = (i / dirs) * Math.PI * 2;
+      og.drawImage(sil, Math.cos(a) * 5.5, Math.sin(a) * 5.5);
+    }
+    for (let i = 0; i < dirs; i++) {
+      const a = (i / dirs) * Math.PI * 2;
+      og.drawImage(rimSil, Math.cos(a) * 3.8, Math.sin(a) * 3.8);
+    }
+    og.drawImage(cv, 0, 0);
+
+    // Kraft cardboard back for folded-flat state
+    const back = document.createElement('canvas'); back.width = cw; back.height = ch;
+    const bg = back.getContext('2d');
+    bg.drawImage(out, 0, 0); bg.globalCompositeOperation = 'source-in'; bg.fillStyle = backTint; bg.fillRect(0, 0, cw, ch);
+    bg.globalCompositeOperation = 'multiply'; bg.fillStyle = bg.createPattern(PAPER_TILE, 'repeat'); bg.fillRect(0, 0, cw, ch);
+    bg.globalCompositeOperation = 'destination-in'; bg.drawImage(out, 0, 0);
+
+    // Cast shadow from outer die-cut silhouette
+    const outSil = document.createElement('canvas'); outSil.width = cw; outSil.height = ch;
+    const osg = outSil.getContext('2d');
+    osg.drawImage(out, 0, 0); osg.globalCompositeOperation = 'source-in'; osg.fillStyle = '#4a2d18'; osg.fillRect(0, 0, cw, ch);
+    const sh = document.createElement('canvas'); sh.width = Math.ceil(cw * 0.5) + 12; sh.height = Math.ceil(ch * 0.5) + 12;
+    const shg = sh.getContext('2d');
+    shg.filter = 'blur(3px)'; shg.drawImage(outSil, 6, 6, cw * 0.5, ch * 0.5); shg.filter = 'none';
+
+    let glow = null;
+    if (glowFn) {
+      glow = document.createElement('canvas'); glow.width = cw; glow.height = ch;
+      const gg = glow.getContext('2d');
+      gg.translate(ox, oy); gg.scale(ppu, -ppu);
+      const G = {
+        g: gg,
+        rect: (x, y, rw, rh, rr = 0) => { gg.beginPath(); if (gg.roundRect && rr > 0) gg.roundRect(x, y, rw, rh, rr); else gg.rect(x, y, rw, rh); gg.fill(); },
+        ell: (x, y, rx, ry) => { gg.beginPath(); gg.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); gg.fill(); },
+      };
+      gg.fillStyle = '#ffe078';
+      glowFn(G);
+    }
+    return { img: out, back, shadow: sh, glow, w, h, cw, ch, ox, oy, ppu };
+  }
+
   // ---- 9. Upgraded Handcrafted Cut-Paper Architecture, Hills & Street Props ----
   const SPR = {
     // Soft folded-paper northern skyline hills
@@ -2067,8 +2146,25 @@
   const busPiece = add(SPR.miniBus, -1.0, -9.6, { scale: 0.88, isVehicle: true, orderOff: 0.16 });
   const vanPiece = add(SPR.deliveryVan, 15.0, -7.6, { scale: 0.88, isVehicle: true, orderOff: 0.16 });
 
-  // Hero: Career Explorer Traveler near Central Roundabout
+  // Hero: Career Explorer Traveler near Central Roundabout (procedural fallback replaced by ./traveler.png)
   const hero = add(SPR.traveler, -0.9, 6.4, { scale: 1.0, isHero: true, orderOff: 0.25 });
+  let heroImgLoaded = false;
+  const travelerImg = new Image();
+  travelerImg.onload = () => {
+    const aspect = (travelerImg.naturalWidth || 853) / (travelerImg.naturalHeight || 1017);
+    const hh = 3.85, hw = hh * aspect;
+    SPR.traveler = makeImageSprite(travelerImg, hw, hh, {
+      ppu: 96,
+      glowFn: (G) => {
+        G.g.fillStyle = '#ffe078';
+        G.ell(-0.219 * hw, 0.224 * hh, 0.24, 0.28);
+      },
+    });
+    hero.spr = SPR.traveler;
+    heroImgLoaded = true;
+    render();
+  };
+  travelerImg.src = './traveler.png';
   const signPieces = pieces.filter((p) => p.isSign);
   let lastSignTrigger = null;
   let nearSign = null;
@@ -2428,7 +2524,7 @@
     const lx = mood.light[0], ly = mood.light[1], lz = mood.light[2];
     for (const it of items) {
       if (it.p.isTrain) continue;
-      const o = Math.min(1, it.open01), sc = (S * it.p.scale) / SPR_PPU;
+      const o = Math.min(1, it.open01), sc = (S * it.p.scale) / (it.p.spr.ppu || SPR_PPU);
       const [sx0, sy0] = proj(it.p.x, 0, it.p.z);
       if (o < 0.12) {
         if (it.p.isVehicle) continue;
@@ -2457,7 +2553,7 @@
     for (const it of items) {
       const { p, bx, by, projH, open01 } = it;
       if (p.isVehicle && open01 < 0.25) continue;
-      const sc = (S * p.scale) / SPR_PPU;
+      const sc = (S * p.scale) / (p.spr.ppu || SPR_PPU);
       const showFront = projH >= 0;
       const vert = Math.max(0.04, Math.abs(projH)) * (showFront ? 1 : -1);
       ctx.save();
@@ -3377,6 +3473,7 @@
     getState: () => ({ activeDistrict, activeFieldIdx, activeJobId, activeFutureId, moodKey, riasecFilter, visitedJobs: visitedJobs.size, wishlist: [...wishlist] }),
     getHeroPos: () => ({ x: hero.x, z: hero.z, walking: !!hero.walking, remaining: heroPath.length }),
     setHeroPos: (x, z) => { heroPath.length = 0; lastSignTrigger = null; hero.x = x; hero.z = z; hero.order = (z + 22) * 0.024 + 0.25; render(); },
+    isHeroImgLoaded: () => heroImgLoaded,
     getDataCounts: () => ({ districts: bigFields.length, fields: categories.length, jobs: ALL_JOBS.length, futureRoles: futureRoles.length }),
     stepSim: (sec, fps = 60) => { const n = Math.max(1, Math.round(sec * fps)); for (let i = 0; i < n; i++) update(sec / n); render(); },
   };
