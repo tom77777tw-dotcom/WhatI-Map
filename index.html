@@ -2070,6 +2070,80 @@
   // Hero: Career Explorer Traveler near Central Roundabout
   const hero = add(SPR.traveler, -0.9, 6.4, { scale: 1.0, isHero: true, orderOff: 0.25 });
 
+  // Road-following waypoint graph (crosses river only via North & Central bridges)
+  const HERO_NODES = [
+    [-13.4, -8.2], // 0: District 0 (自然與環境)
+    [-8.0,  -9.8], // 1: NW-N ring road
+    [-3.6,  -9.6], // 2: District 1 (工程與技術)
+    [-1.0,  -9.6], // 3: N crossroads
+    [6.6,   -8.8], // 4: North River Bridge
+    [12.8,  -8.0], // 5: District 2 (資訊與未來科技)
+    [16.0,  -3.5], // 6: E ring road
+    [13.2,   3.8], // 7: District 7 (商業與管理)
+    [8.8,    5.2], // 8: Central River Bridge
+    [-1.0,   4.8], // 9: District 4 (教育與健康照護 / Central Roundabout)
+    [-9.2,   6.4], // 10: W-SW ring road (south of pond)
+    [-14.2,  4.8], // 11: District 3 (藝術與傳播)
+    [-16.6, -1.6], // 12: W ring road
+    [-6.4,  13.4], // 13: District 6 (餐旅與生活服務)
+    [6.6,   13.6], // 14: District 5 (公共安全與運輸)
+    [-1.0,  10.6], // 15: S crossroads
+    [2.2,   13.4], // 16: SE approach (in front of fire station)
+  ];
+  const HERO_EDGES = [
+    [0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,9],[9,10],[10,11],[11,12],[12,0],
+    [3,9],[9,15],[15,13],[15,16],[16,14],
+  ];
+  const DISTRICT_HERO_NODE = [0, 2, 5, 11, 9, 14, 13, 7];
+  const HERO_ADJ = HERO_NODES.map(() => []);
+  for (const [a, b] of HERO_EDGES) {
+    const w = Math.hypot(HERO_NODES[b][0] - HERO_NODES[a][0], HERO_NODES[b][1] - HERO_NODES[a][1]);
+    HERO_ADJ[a].push([b, w]);
+    HERO_ADJ[b].push([a, w]);
+  }
+  let heroPath = [];
+  let heroWalkSpeed = 12;
+
+  function findHeroRoute(fromX, fromZ, targetNode) {
+    if (Math.hypot(HERO_NODES[targetNode][0] - fromX, HERO_NODES[targetNode][1] - fromZ) < 0.35) return [];
+    let startNode = 0, bestD = Infinity;
+    for (let i = 0; i < HERO_NODES.length; i++) {
+      const d = Math.hypot(HERO_NODES[i][0] - fromX, HERO_NODES[i][1] - fromZ);
+      if (d < bestD) { bestD = d; startNode = i; }
+    }
+    const n = HERO_NODES.length;
+    const dist = new Array(n).fill(Infinity);
+    const prev = new Array(n).fill(-1);
+    const used = new Array(n).fill(false);
+    dist[startNode] = 0;
+    for (let step = 0; step < n; step++) {
+      let u = -1, du = Infinity;
+      for (let i = 0; i < n; i++) if (!used[i] && dist[i] < du) { du = dist[i]; u = i; }
+      if (u === -1 || u === targetNode) break;
+      used[u] = true;
+      for (const [v, w] of HERO_ADJ[u]) {
+        if (du + w < dist[v]) { dist[v] = du + w; prev[v] = u; }
+      }
+    }
+    const seq = [];
+    for (let cur = targetNode; cur !== -1; cur = prev[cur]) seq.push(cur);
+    seq.reverse();
+    if (seq.length > 1) {
+      const d0 = Math.hypot(HERO_NODES[seq[0]][0] - fromX, HERO_NODES[seq[0]][1] - fromZ);
+      const d1 = Math.hypot(HERO_NODES[seq[1]][0] - fromX, HERO_NODES[seq[1]][1] - fromZ);
+      if (d1 < d0 || d0 < 1.2) seq.shift();
+    }
+    return seq.map((idx) => [HERO_NODES[idx][0], HERO_NODES[idx][1]]);
+  }
+
+  function moveHeroToDistrict(idx) {
+    if (idx < 0 || idx >= DISTRICT_HERO_NODE.length) return;
+    heroPath = findHeroRoute(hero.x, hero.z, DISTRICT_HERO_NODE[idx]);
+    let totalDist = 0, px = hero.x, pz = hero.z;
+    for (const [wx, wz] of heroPath) { totalDist += Math.hypot(wx - px, wz - pz); px = wx; pz = wz; }
+    heroWalkSpeed = clamp(totalDist / 1.45, 9.5, 22.0);
+  }
+
   // Living particles
   const lifeRng = rng(2026);
   const petals = Array.from({ length: 20 }, () => ({ x: -24 + lifeRng() * 48, y: 1 + lifeRng() * 8, z: -18 + lifeRng() * 36, ph: lifeRng() * 6.28, sp: 0.6 + lifeRng() * 0.6, col: lifeRng() < 0.5 ? C.sakuraB : C.sakuraC }));
@@ -2178,6 +2252,7 @@
       if (keys.has('ArrowDown') || keys.has('KeyS')) iz += 1;
     }
     if (ix || iz) {
+      heroPath.length = 0;
       const l = Math.hypot(ix, iz), nx = hero.x + (ix / l) * 6.8 * dt, nz = hero.z + (iz / l) * 6.8 * dt;
       if (insideIsland(nx, nz) && !inPond(nx, nz, 1.0)) {
         hero.x = nx; hero.z = nz;
@@ -2185,6 +2260,25 @@
       }
       hero.order = (hero.z + 22) * 0.024 + 0.25;
       hero.walking = true;
+    } else if (heroPath.length > 0) {
+      let step = heroWalkSpeed * dt;
+      while (step > 0 && heroPath.length > 0) {
+        const wp = heroPath[0];
+        const dx = wp[0] - hero.x, dz = wp[1] - hero.z;
+        const dist = Math.hypot(dx, dz);
+        if (Math.abs(dx) > 0.05) hero.flip = Math.sign(dx);
+        if (dist <= step) {
+          hero.x = wp[0]; hero.z = wp[1];
+          step -= dist;
+          heroPath.shift();
+        } else {
+          hero.x += (dx / dist) * step;
+          hero.z += (dz / dist) * step;
+          step = 0;
+        }
+      }
+      hero.order = (hero.z + 22) * 0.024 + 0.25;
+      hero.walking = heroPath.length > 0;
     } else {
       hero.walking = false;
     }
@@ -2760,6 +2854,7 @@
     } else {
       Object.assign(camGoal, d.cam);
     }
+    moveHeroToDistrict(idx);
     if (!bookOpen) setBookOpen(true);
   }
 
@@ -3253,6 +3348,7 @@
     getAbilityResults,
     getAbilityState: () => ({ scores: [...abilityScores], done: abilityDone, view: abilityView, spotlight: abilitySpotlight }),
     getState: () => ({ activeDistrict, activeFieldIdx, activeJobId, activeFutureId, moodKey, riasecFilter, visitedJobs: visitedJobs.size, wishlist: [...wishlist] }),
+    getHeroPos: () => ({ x: hero.x, z: hero.z, walking: !!hero.walking, remaining: heroPath.length }),
     getDataCounts: () => ({ districts: bigFields.length, fields: categories.length, jobs: ALL_JOBS.length, futureRoles: futureRoles.length }),
     stepSim: (sec, fps = 60) => { const n = Math.max(1, Math.round(sec * fps)); for (let i = 0; i < n; i++) update(sec / n); render(); },
   };
