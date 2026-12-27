@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>隱私與本機儲存說明｜我的志願-工作地圖</title>
+<meta name="description" content="「我的志願-工作地圖」隱私與本機儲存說明：免註冊、無廣告、無追蹤，所有探索進度、志願表與 8 軸能力自評僅保存在本機瀏覽器。">
+<link rel="canonical" href="https://tom77777tw-dotcom.github.io/WhatI-Map/privacy.html">
+<meta name="theme-color" content="#76a6b0">
+<link rel="icon" href="./favicon.ico?v=2" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png?v=2">
+<link rel="icon" type="image/png" sizes="48x48" href="./favicon-48x48.png?v=2">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png?v=2">
+<style>
+  :root {
+    --pc-ink: #2e1d12;
+    --pc-ink-soft: #4e392a;
+    --pc-ink-rule: rgba(46, 29, 18, 0.24);
+    --pc-page: #f0e4ca;
+    --pc-page-alt: #e6d7b8;
+    --pc-core: #faf4e6;
+    --pc-accent: #a63722;
+    --pc-accent-dark: #852918;
+    --pc-teal: #346870;
+    --pc-teal-dark: #264f56;
+    --pc-edge: #c9b58e;
+    --pc-paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85 .6' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .24 0 0 0 0 .15 .35 0 0 0 -.14'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+    --pc-cut: inset 1px 1px 0 rgba(250, 244, 230, 0.78),
+              0 0 0 1px rgba(56, 37, 24, 0.72),
+              1px 1px 0 1px rgba(56, 37, 24, 0.62);
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html {
+    min-height: 100%;
+    background:
+      radial-gradient(circle at 18% 12%, rgba(250, 244, 230, 0.35), transparent 46%),
+      linear-gradient(180deg, #76a6b0 0%, #64959f 55%, #53808a 100%);
+    background-attachment: fixed;
+  }
+  body {
+    margin: 0; padding: 0; min-height: 100vh; min-height: 100dvh;
+    color: var(--pc-ink);
+    font-family: Georgia, "Noto Serif TC", "Songti TC", "PMingLiU", "Times New Roman", serif;
+    line-height: 1.72;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: 780px; margin: 0 auto;
+    padding:
+      max(22px, env(safe-area-inset-top))
+      max(18px, env(safe-area-inset-right))
+      max(36px, env(safe-area-inset-bottom))
+      max(18px, env(safe-area-inset-left));
+  }
+  .top-nav {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap; margin-bottom: 18px;
+  }
+  .brand {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 8px 14px 8px 10px; text-decoration: none; color: var(--pc-ink);
+    background: var(--pc-paper), var(--pc-page); background-size: 256px 256px;
+    border-radius: 4px 6px 4px 5px;
+    box-shadow: var(--pc-cut), 1px 2px 0 var(--pc-edge), 3px 6px 14px rgba(24, 42, 48, 0.24);
+  }
+  .brand img {
+    width: 38px; height: 38px; border-radius: 8px; display: block;
+    box-shadow: 0 0 0 1px rgba(56, 37, 24, 0.38);
+  }
+  .brand strong { display: block; font-size: 16px; line-height: 1.2; letter-spacing: 0.05em; }
+  .brand small { display: block; font-size: 12.5px; color: var(--pc-ink-soft); }
+  .paper-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 40px; padding: 9px 15px; border-radius: 4px;
+    text-decoration: none; font-size: 14px; font-weight: 700; letter-spacing: 0.04em;
+    color: var(--pc-core); background: var(--pc-accent);
+    box-shadow: var(--pc-cut), 1px 2px 0 var(--pc-accent-dark), 2px 4px 10px rgba(24, 42, 48, 0.24);
+    transition: transform 0.1s ease, background-color 0.14s ease;
+  }
+  .paper-btn:hover { background: var(--pc-accent-dark); transform: translateY(-1px); }
+  .paper-btn.secondary {
+    color: var(--pc-ink); background: var(--pc-paper), var(--pc-page); background-size: 256px 256px;
+    box-shadow: var(--pc-cut), 1px 2px 0 var(--pc-edge), 2px 4px 10px rgba(24, 42, 48, 0.22);
+  }
+  .paper-btn.secondary:hover { background: var(--pc-page-alt); }
+  .paper-btn:focus-visible, a:focus-visible { outline: 2.5px dashed var(--pc-accent-dark); outline-offset: 3px; }
+  main.sheet {
+    background: var(--pc-paper), var(--pc-page); background-size: 256px 256px;
+    border-radius: 4px 8px 6px 5px;
+    padding: clamp(22px, 4vw, 38px);
+    box-shadow: var(--pc-cut), 2px 3px 0 var(--pc-edge), 10px 14px 28px rgba(22, 42, 48, 0.26);
+  }
+  .eyebrow {
+    display: inline-block; padding: 3px 9px; font-size: 12.5px; font-weight: 700;
+    letter-spacing: 0.06em; border-radius: 3px;
+    background: var(--pc-teal); color: var(--pc-core); margin-bottom: 10px;
+  }
+  h1 {
+    margin: 0 0 8px; font-size: clamp(24px, 4vw, 30px);
+    line-height: 1.25; letter-spacing: 0.04em; color: var(--pc-ink);
+  }
+  .meta {
+    margin: 0 0 20px; font-size: 13.5px; color: var(--pc-ink-soft);
+    padding-bottom: 14px; border-bottom: 1px dashed var(--pc-ink-rule);
+  }
+  h2 {
+    margin: 24px 0 8px; font-size: 18px; line-height: 1.35;
+    color: var(--pc-teal-dark); letter-spacing: 0.03em;
+  }
+  p, li { font-size: 15px; color: var(--pc-ink); }
+  p { margin: 8px 0 12px; }
+  ul { margin: 8px 0 14px; padding-left: 22px; }
+  li { margin-bottom: 6px; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px; padding: 2px 5px; border-radius: 3px;
+    background: var(--pc-core); color: var(--pc-accent-dark);
+    border: 1px solid var(--pc-ink-rule);
+  }
+  table {
+    width: 100%; border-collapse: collapse; margin: 12px 0 16px;
+    background: rgba(250, 244, 230, 0.72); border-radius: 4px; overflow: hidden;
+    box-shadow: 0 0 0 1px var(--pc-ink-rule);
+  }
+  th, td {
+    padding: 10px 12px; text-align: left; vertical-align: top;
+    font-size: 14px; border-bottom: 1px solid var(--pc-ink-rule);
+  }
+  th { background: var(--pc-page-alt); color: var(--pc-ink); font-weight: 700; white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+  .callout {
+    margin: 16px 0; padding: 14px 16px; border-radius: 4px;
+    background: var(--pc-core);
+    border-left: 4px solid var(--pc-accent);
+    box-shadow: 0 0 0 1px var(--pc-ink-rule);
+  }
+  .callout strong { color: var(--pc-accent-dark); }
+  a { color: var(--pc-teal-dark); font-weight: 700; text-underline-offset: 3px; }
+  .actions {
+    display: flex; gap: 10px; flex-wrap: wrap;
+    margin-top: 26px; padding-top: 18px; border-top: 1px dashed var(--pc-ink-rule);
+  }
+  footer {
+    margin-top: 16px; text-align: center;
+    font-size: 13px; color: #f6efe0; text-shadow: 0 1px 2px rgba(20, 38, 44, 0.45);
+  }
+  footer a { color: #faf4e6; }
+  @media (max-width: 560px) {
+    table, thead, tbody, th, td, tr { display: block; }
+    thead { display: none; }
+    tr { border-bottom: 1px solid var(--pc-ink-rule); padding: 8px 10px; }
+    td { border-bottom: 0; padding: 3px 0; }
+    td::before { content: attr(data-label) "："; font-weight: 700; color: var(--pc-ink-soft); }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="top-nav" aria-label="頁首導覽">
+      <a class="brand" href="./">
+        <img src="./logo-icon.png" alt="又來了！我的志願 WhatI Logo" width="38" height="38">
+        <span>
+          <strong>我的志願-工作地圖</strong>
+          <small>隱私與本機儲存說明</small>
+        </span>
+      </a>
+      <a class="paper-btn" href="./">← 回到地圖探索</a>
+    </nav>
+
+    <main class="sheet">
+      <span class="eyebrow">免登入 · 零追蹤 · 僅本機保存</span>
+      <h1>隱私與本機儲存說明</h1>
+      <p class="meta">最後更新：2026 年 12 月 27 日｜適用站點：<code>tom77777tw-dotcom.github.io/WhatI-Map/</code></p>
+
+      <p>「我的志願-工作地圖」是為學生、家長與老師打造的靜態互動職業探索地圖。本站<strong>不設帳號、不上傳任何個人資料、不含廣告，也沒有第三方追蹤碼（如 Analytics、Cookie 追蹤像素或外部字型 CDN）</strong>。</p>
+
+      <h2>一、僅儲存在這台裝置的資料（localStorage）</h2>
+      <p>為了讓你能接續逛過的職務與比對能力雷達圖，瀏覽器會只在本機保存以下三筆非識別性紀錄：</p>
+      <table>
+        <thead>
+          <tr><th>儲存鍵名</th><th>內容</th><th>用途</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-label="儲存鍵名"><code>whati_papercraft_seen_v1</code></td>
+            <td data-label="內容">已看過的職務編號清單</td>
+            <td data-label="用途">計算「已探索 X / 132」進度與地圖標記</td>
+          </tr>
+          <tr>
+            <td data-label="儲存鍵名"><code>whati_papercraft_wish_v1</code></td>
+            <td data-label="內容">加入志願表的職務編號清單</td>
+            <td data-label="用途">開啟「志願表」檢視已收藏職務</td>
+          </tr>
+          <tr>
+            <td data-label="儲存鍵名"><code>whati_papercraft_ability_v1</code></td>
+            <td data-label="內容">8 軸能力自評分數與完成狀態</td>
+            <td data-label="用途">繪製個人與職務的雙層雷達圖對照</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="callout">
+        <strong>教室或共用電腦提醒：</strong>使用結束後，請點右上角「設定」→「本機資料與共用電腦」→「清除所有本機紀錄」，即可一次清除上述三筆資料並重置畫面。若只想整理收藏，也可在「志願表」中點擊「清空志願表」。
+      </div>
+
+      <h2>二、分享連結與網址格式</h2>
+      <p>使用「複製連結」或瀏覽器網址列分享特定分區／職務時，網址僅包含公開頁面識別碼（例如 <code>#/district/1</code> 或 <code>#/job/12</code>），<strong>不會</strong>包含你的自評分數、志願表或探索進度。</p>
+
+      <h2>三、非診斷聲明</h2>
+      <p>本站的 8 軸能力自評與 RIASEC 類型對照僅用於啟發職業探索，<strong>並非心理測驗、適性診斷或升學建議</strong>，沒有標準答案，也不會限制任何人的未來可能。</p>
+
+      <h2>四、資料來源與外部連結</h2>
+      <ul>
+        <li>本站職業架構與資料改編自 <a href="https://tom77777tw-dotcom.github.io/WhatI/" target="_blank" rel="noopener noreferrer">又來了！我的志願 WhatI</a>，其主站隱私政策請參閱 <a href="https://tom77777tw-dotcom.github.io/WhatI/privacy.html" target="_blank" rel="noopener noreferrer">WhatI 隱私權政策</a>。</li>
+        <li>點擊左上角標章或其他外部連結後將離開本站，外部網站的隱私作法由各網站自行負責。</li>
+      </ul>
+
+      <h2>五、靜態代管與聯絡方式</h2>
+      <p>本站由 GitHub Pages 靜態代管，GitHub 作為基礎設施供應商可能會基於安全與連線維持記錄標準 HTTP 請求日誌。若對本站內容或隱私說明有任何疑問，歡迎來信：<a href="mailto:tom77777tw@gmail.com">tom77777tw@gmail.com</a>。</p>
+
+      <div class="actions">
+        <a class="paper-btn" href="./">回到我的志願-工作地圖</a>
+        <a class="paper-btn secondary" href="https://tom77777tw-dotcom.github.io/WhatI/" target="_blank" rel="noopener noreferrer">前往 WhatI 主站 ↗</a>
+      </div>
+    </main>
+
+    <footer>
+      我的志願-工作地圖 · 資料來源：<a href="https://tom77777tw-dotcom.github.io/WhatI/" target="_blank" rel="noopener noreferrer">又來了！我的志願 WhatI</a> · Tom Chen
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>找不到這張地圖｜我的志願-工作地圖</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#76a6b0">
+<link rel="icon" href="/WhatI-Map/favicon.ico?v=2" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/WhatI-Map/favicon-32x32.png?v=2">
+<link rel="icon" type="image/png" sizes="48x48" href="/WhatI-Map/favicon-48x48.png?v=2">
+<link rel="apple-touch-icon" href="/WhatI-Map/apple-touch-icon.png?v=2">
+<style>
+  :root {
+    --pc-ink: #2e1d12;
+    --pc-ink-soft: #4e392a;
+    --pc-page: #f0e4ca;
+    --pc-page-alt: #e6d7b8;
+    --pc-core: #faf4e6;
+    --pc-accent: #a63722;
+    --pc-accent-dark: #852918;
+    --pc-teal: #346870;
+    --pc-edge: #c9b58e;
+    --pc-paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85 .6' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .24 0 0 0 0 .15 .35 0 0 0 -.14'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+    --pc-cut: inset 1px 1px 0 rgba(250, 244, 230, 0.78),
+              0 0 0 1px rgba(56, 37, 24, 0.72),
+              1px 1px 0 1px rgba(56, 37, 24, 0.62);
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html {
+    min-height: 100%;
+    background:
+      radial-gradient(circle at 50% 24%, rgba(250, 244, 230, 0.34), transparent 52%),
+      linear-gradient(180deg, #76a6b0 0%, #5c8d97 100%);
+    background-attachment: fixed;
+  }
+  body {
+    margin: 0; padding: 0; min-height: 100vh; min-height: 100dvh;
+    color: var(--pc-ink);
+    font-family: Georgia, "Noto Serif TC", "Songti TC", "PMingLiU", "Times New Roman", serif;
+    display: flex; flex-direction: column;
+    -webkit-font-smoothing: antialiased;
+  }
+  main {
+    flex: 1; display: grid; place-items: center;
+    padding:
+      max(24px, env(safe-area-inset-top))
+      max(18px, env(safe-area-inset-right))
+      max(24px, env(safe-area-inset-bottom))
+      max(18px, env(safe-area-inset-left));
+  }
+  .card {
+    max-width: 560px; width: 100%; text-align: center;
+    background: var(--pc-paper), var(--pc-page); background-size: 256px 256px;
+    border-radius: 5px 8px 6px 5px;
+    padding: clamp(26px, 5vw, 40px) clamp(20px, 4vw, 34px);
+    box-shadow: var(--pc-cut), 2px 3px 0 var(--pc-edge), 10px 16px 30px rgba(22, 42, 48, 0.28);
+  }
+  .traveler {
+    width: 128px; height: auto; display: block; margin: 0 auto 10px;
+    filter: drop-shadow(3px 8px 8px rgba(46, 29, 18, 0.28));
+  }
+  .code-pill {
+    display: inline-block; padding: 3px 10px; border-radius: 999px;
+    background: var(--pc-teal); color: var(--pc-core);
+    font-size: 13px; font-weight: 700; letter-spacing: 0.08em; margin-bottom: 10px;
+  }
+  h1 {
+    margin: 0 0 10px; font-size: clamp(24px, 4vw, 30px);
+    line-height: 1.25; letter-spacing: 0.04em;
+  }
+  p {
+    margin: 8px 0; font-size: 15px; line-height: 1.65; color: var(--pc-ink);
+  }
+  p.sub { font-size: 14px; color: var(--pc-ink-soft); }
+  .actions {
+    display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;
+    margin-top: 22px;
+  }
+  .paper-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 42px; padding: 10px 18px; border-radius: 4px;
+    text-decoration: none; font-size: 14.5px; font-weight: 700; letter-spacing: 0.04em;
+    color: var(--pc-core); background: var(--pc-accent);
+    box-shadow: var(--pc-cut), 1px 2px 0 var(--pc-accent-dark), 2px 4px 10px rgba(24, 42, 48, 0.24);
+    transition: transform 0.1s ease, background-color 0.14s ease;
+  }
+  .paper-btn:hover { background: var(--pc-accent-dark); transform: translateY(-1px); }
+  .paper-btn.secondary {
+    color: var(--pc-ink); background: var(--pc-core);
+    box-shadow: var(--pc-cut), 1px 2px 0 var(--pc-edge), 2px 4px 10px rgba(24, 42, 48, 0.2);
+  }
+  .paper-btn.secondary:hover { background: var(--pc-page-alt); }
+  .paper-btn:focus-visible { outline: 2.5px dashed var(--pc-accent-dark); outline-offset: 3px; }
+  footer {
+    text-align: center; padding: 0 18px 20px;
+    font-size: 13px; color: #f6efe0; text-shadow: 0 1px 2px rgba(20, 38, 44, 0.45);
+  }
+  footer a { color: #faf4e6; text-underline-offset: 3px; }
+</style>
+</head>
+<body>
+  <main>
+    <section class="card" aria-labelledby="err-title">
+      <img class="traveler" src="/WhatI-Map/traveler.png" alt="背著背包的小旅人立牌" width="128" height="152">
+      <span class="code-pill">404 · 迷路了</span>
+      <h1 id="err-title">找不到這張地圖</h1>
+      <p>小旅人翻遍了折頁，沒有找到這個網址。</p>
+      <p class="sub">連結可能拼寫有誤，或已經搬到新的分區；你可以直接回到首頁繼續探索 8 大領域與 132 項職務。</p>
+      <div class="actions">
+        <a class="paper-btn" href="/WhatI-Map/">回到地圖首頁</a>
+        <a class="paper-btn secondary" href="https://tom77777tw-dotcom.github.io/WhatI/">前往 WhatI 主站 ↗</a>
+      </div>
+    </section>
+  </main>
+  <footer>
+    我的志願-工作地圖 · <a href="/WhatI-Map/privacy.html">隱私與本機儲存說明</a>
+  </footer>
+</body>
+</html>
